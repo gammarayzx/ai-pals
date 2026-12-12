@@ -2914,6 +2914,120 @@
   @media (prefers-reduced-motion: reduce){
     .pick-beam.on{ animation:none !important; }
   }
+
+  /* ============================================================
+     VOICE STAGE + AUTO-UPGRADE EDITION
+     1) THE VOICE STAGE — picking any pal pops them into a
+     Muse-style voice chat: their big animated portrait front
+     and centre in their own world, alive while they speak (the
+     orb breathes, the ring spins faster, the equaliser dances),
+     one big Talk button, then a clean transcript and the
+     mic/type bar. Nothing else on the screen.
+     2) AUTO-UPGRADE — a slim bar over the transcript shows the
+     brain keeping itself current: it ranks the newest free
+     models as they launch and moves every pal onto the
+     strongest one automatically (engine in the script below).
+     ============================================================ */
+  /* ---- the stage: one pal, front and centre ---- */
+  body.chat-mode .stage-wrap{ max-width:640px; }
+  body.chat-mode .topbar{ justify-content:center; border-bottom:none; padding-bottom:0; }
+  body.chat-mode .jen{
+    flex-direction:column !important; align-items:center !important; text-align:center !important;
+    gap:0; padding:10px 2px 0;
+  }
+  body.chat-mode .orb{
+    width:min(68vw,272px) !important; height:min(68vw,272px) !important; flex:0 0 auto !important;
+    display:grid; place-items:center;
+    filter:drop-shadow(0 18px 44px rgba(0,0,0,.55));
+  }
+  body.chat-mode .orb::before{ opacity:.8; animation-duration:16s; }
+  body.chat-mode .orb::after{ inset:10px; }
+  body.chat-mode .jen-img{
+    width:min(52vw,204px) !important; height:min(52vw,204px) !important;
+    border-radius:50% !important; border-width:4px !important;
+  }
+  body.chat-mode .jen-meta{ padding:4px 0 0 !important; flex:0 1 auto !important; display:flex; flex-direction:column; align-items:center; }
+  body.chat-mode .jen-meta h1{ font-size:29px !important; text-align:center; }
+  body.chat-mode .jen-status{ justify-content:center !important; }
+  body.chat-mode .callbar{ align-items:center !important; width:100%; }
+  body.chat-mode .call-btn{
+    width:100% !important; max-width:360px; min-height:64px !important; border-radius:999px !important;
+    justify-content:center; font-size:17px !important; padding:10px 22px 10px 14px !important;
+  }
+  body.chat-mode .call-state{ text-align:center; }
+  /* the equaliser: dances only while your pal is talking or listening */
+  .vc-wave{ display:none; }
+  body.chat-mode .vc-wave{
+    display:inline-flex; gap:4px; align-items:flex-end; height:22px; margin-top:10px;
+    padding:5px 12px; border-radius:999px; background:rgba(4,6,16,.55);
+    border:1px solid rgba(255,255,255,.22); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+  }
+  .vc-wave span{ width:4px; height:6px; border-radius:2px; background:var(--teal); flex:0 0 4px; }
+  body.chat-mode .jen.speaking .vc-wave span{ animation:wv .8s ease-in-out infinite; }
+  body.chat-mode .jen.speaking .vc-wave span:nth-child(2){ animation-delay:.1s } body.chat-mode .jen.speaking .vc-wave span:nth-child(3){ animation-delay:.22s }
+  body.chat-mode .jen.speaking .vc-wave span:nth-child(4){ animation-delay:.05s } body.chat-mode .jen.speaking .vc-wave span:nth-child(5){ animation-delay:.3s }
+  body.chat-mode .jen.speaking .vc-wave span:nth-child(6){ animation-delay:.16s } body.chat-mode .jen.speaking .vc-wave span:nth-child(7){ animation-delay:.26s }
+  body.chat-mode .jen.listening .vc-wave span{ background:var(--sky); animation:wv 1.15s ease-in-out infinite; }
+  /* alive while they speak: the whole stage leans in */
+  body.chat-mode .jen.speaking .orb{ animation:vcStagePulse 1.5s ease-in-out infinite; }
+  body.chat-mode .jen.speaking .orb::before{ animation-duration:2.6s; opacity:1; }
+  body.chat-mode .jen.listening .orb{ animation:vcListenPulse 1.6s ease-in-out infinite; }
+  body.chat-mode .jen.listening .orb::before{ animation-duration:4s; opacity:1; }
+  body.chat-mode .jen.in-call .orb{ animation:vcStagePulse 2.2s ease-in-out infinite; }
+  @keyframes vcStagePulse{ 0%,100%{ transform:scale(1) } 50%{ transform:scale(1.035) } }
+  @keyframes vcListenPulse{ 0%,100%{ transform:scale(1) } 50%{ transform:scale(1.02) } }
+  /* ---- the transcript: clean, under the stage ---- */
+  body.chat-mode .talk{ margin-top:14px; min-height:0; }
+  body.chat-mode .chat-log{
+    max-height:46dvh; border-top:2px solid rgba(255,255,255,.13);
+    padding:16px 2px 8px;
+  }
+  body.chat-mode .typing{ justify-content:center; display:none; }
+  body.chat-mode .typing.on{ display:flex; justify-content:center; }
+  /* ---- auto-upgrade bar ---- */
+  .au-bar{
+    margin:0 0 4px; padding:11px 13px 10px; text-align:left;
+    background:rgba(4,6,16,.78); border:2.5px solid var(--inkline); border-radius:18px;
+    box-shadow:4px 4px 0 rgba(0,0,0,.85); color:#eef1fa;
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  }
+  .au-main{ display:flex; align-items:center; gap:9px; flex-wrap:wrap; min-width:0; }
+  .au-badge{
+    display:inline-flex; align-items:center; gap:6px; flex:0 0 auto;
+    font-family:"Fredoka",sans-serif; font-weight:700; font-size:11.5px; letter-spacing:.05em;
+    background:var(--gold); color:#1a1400; border:2px solid var(--inkline); border-radius:999px; padding:4px 10px;
+  }
+  .au-badge .au-dot{ width:8px; height:8px; border-radius:50%; background:#0b7a6e; flex:0 0 8px; animation:auDot 2s ease-in-out infinite; }
+  .au-bar.au-off .au-badge .au-dot{ background:#8b96b8; animation:none; }
+  @keyframes auDot{ 0%,100%{ transform:scale(1); opacity:1 } 50%{ transform:scale(1.35); opacity:.65 } }
+  .au-best{ font-size:13.5px; font-weight:800; line-height:1.35; min-width:0; overflow-wrap:break-word; }
+  .au-best b{ color:var(--teal); }
+  .au-sub{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:7px; }
+  .au-meta{ font-size:12px; color:var(--muted); line-height:1.45; min-width:0; flex:1 1 220px; }
+  .au-actions{ display:flex; gap:7px; flex:0 0 auto; }
+  .au-actions button{
+    appearance:none; cursor:pointer; font:inherit; font-family:"Fredoka",sans-serif; font-weight:600; font-size:12.5px;
+    min-height:38px; padding:7px 13px; border-radius:999px; border:2px solid var(--inkline);
+    background:#fffdf4; color:#10131f; box-shadow:2px 2px 0 rgba(0,0,0,.8);
+  }
+  .au-actions button:active{ transform:translate(1px,1px); box-shadow:1px 1px 0 rgba(0,0,0,.8); }
+  .au-actions #auToggle{ background:rgba(255,255,255,.1); color:#eef1fa; border-color:rgba(255,255,255,.35); }
+  .au-abilities{ display:flex; gap:7px; flex-wrap:wrap; margin-top:9px; }
+  .au-abilities span{
+    font-size:11.5px; font-weight:700; color:#dfe6ff;
+    background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.16);
+    border-radius:999px; padding:5px 10px;
+  }
+  .au-abilities b{ color:var(--gold); font-weight:800; }
+  @media(max-width:520px){
+    body.chat-mode .jen-meta h1{ font-size:25px !important; }
+    body.chat-mode .call-btn{ font-size:16px !important; }
+    .au-sub{ flex-direction:column; align-items:flex-start; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    body.chat-mode .jen.speaking .orb, body.chat-mode .jen.listening .orb, body.chat-mode .jen.in-call .orb,
+    body.chat-mode .jen.speaking .vc-wave span, body.chat-mode .jen.listening .vc-wave span, .au-badge .au-dot{ animation:none !important; }
+  }
 </style>
 </head>
 <body class="parlor-mode title-mode">
@@ -3082,6 +3196,7 @@
           <img src="assets/jennifer.webp" alt="Portrait of Jennifer — long flowing dark red hair, big glowing blue wings, dark armored suit with gold stars, wearing a headset and waving hello" width="1600" height="1600" />
         </div>
       </div>
+      <div class="vc-wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
       <div class="jen-meta">
         <h1>Jennifer Daydream</h1>
         <p id="heroDesc">Hi, I'm Jennifer — now with a much stronger brain. Just start talking or type, in any language, on any device. Ask a hard question, build a plan, write, code, learn — I'll reason it through step by step and make something you can use. <span class="wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span></p>
@@ -3149,6 +3264,11 @@
     </section>
 
     <div class="talk" id="talkPanel">
+      <div class="au-bar" id="auBar">
+        <div class="au-main"><span class="au-badge"><span class="au-dot" aria-hidden="true"></span>⚡ AUTO-UPGRADE · <b id="auState">ON</b></span><span class="au-best" id="auBest">Best brain: checking the newest models…</span></div>
+        <div class="au-sub"><span class="au-meta" id="auMeta">Every pal shares the upgrade the moment a stronger model lands — no update to install, nothing to tap.</span><span class="au-actions"><button type="button" id="auCheck">Check now</button><button type="button" id="auToggle" aria-pressed="true">Pause</button></span></div>
+        <div class="au-abilities" id="auAbilities"><span>🧠 Reasoning <b id="auReason">—</b></span><span>🗂️ Memory <b id="auMemory">—</b></span><span>⚡ Replies <b id="auSpeed">—</b></span><span>🎭 Every pal <b>boosted together</b></span></div>
+      </div>
       <div class="chat-log" id="chatLog" aria-live="polite" aria-label="Conversation with Jennifer"></div>
       <div class="typing" id="typingRow" aria-hidden="true"><i></i><i></i><i></i>&nbsp;Jennifer is thinking…</div>
 
@@ -4223,7 +4343,7 @@
       handsFreeBtn.setAttribute("aria-pressed", "true");
       handsFreeBtn.textContent = "Hands-free: On";
     }
-    setStatus("On a call with Jennifer", "ear");
+    setStatus("On a call with " + (((document.querySelector(".jen-meta h1") || {}).textContent || "Jennifer").replace(/ — with Jennifer.*$/, "")), "ear");
     if(recog && speakCount === 0 && !listening) later(function(){ if(inCall) startListening(); }, 700);
   }
   function endCall(){
@@ -4239,7 +4359,7 @@
     }
     callBtn.classList.remove("live");
     callBtn.setAttribute("aria-pressed", "false");
-    callBtnLabel.textContent = "🎙️ Talk to Jennifer — Tap to Talk";
+    callBtnLabel.textContent = "🎙️ Talk to " + (((document.querySelector(".jen-meta h1") || {}).textContent || "Jennifer").replace(/ — with Jennifer.*$/, "")) + " — Tap to Talk";
     callState.hidden = true;
     jenPanel.classList.remove("in-call");
     if(started) setStatus("Your turn — talk or type", "on");
@@ -4763,6 +4883,148 @@
      deep reasoners and big general models up front, fast fallbacks last. */
   var OR_FREE_MODELS = ["deepseek/deepseek-r1:free","deepseek/deepseek-chat-v3-0324:free","qwen/qwen3-235b-a22b:free","openai/gpt-oss-120b:free","moonshotai/kimi-k2:free","qwen/qwen3-coder:free","meta-llama/llama-3.3-70b-instruct:free","google/gemini-2.0-flash-exp:free","mistralai/mistral-small-3.1-24b-instruct:free","nvidia/nemotron-nano-9b-v2:free","openai/gpt-oss-20b:free","meta-llama/llama-3.2-3b-instruct:free"];
   var orModelIdx = 0;
+
+  /* ============================================================
+     AUTO-UPGRADE ENGINE — the pals move onto better AI by
+     themselves. The public OpenRouter catalogue (no key needed
+     to READ it) lists every model with its size, context window,
+     price and release date. This engine fetches that catalogue,
+     keeps only the genuinely free chat models, ranks them —
+     reasoning ability first, then size, context, and how new
+     they are — and rebuilds OR_FREE_MODELS with the strongest
+     first. callOpenRouter already walks that list from the top,
+     so the very next reply every pal gives runs on the best
+     brain currently available. It re-checks every 15 minutes,
+     whenever the app comes back into view, and on demand. If
+     the catalogue can't be reached, the proven list above stays
+     in charge and it simply tries again later. When a Gemini
+     key is connected, its model list is refreshed the same way.
+     ============================================================ */
+  var AU = {enabled:true, checking:false, lastCheck:0, bestId:OR_FREE_MODELS[0], bestCtx:0, catalog:0, baseline:false};
+  window.AI_AUTO_UPGRADE = AU;
+  function auEl(id){ return document.getElementById(id); }
+  function auPretty(id){ return String(id || "").replace(/:free$/, "").replace(/^(deepseek|qwen|openai|moonshotai|meta-llama|google|mistralai|nvidia)\//, function(m){ return m.charAt(0).toUpperCase() + m.slice(1); }); }
+  function auAbilities(id, ctx){
+    var s = String(id || "").toLowerCase();
+    var reason = /r1|reason|qwq|o3|o1|think/.test(s) ? "Deep thinker" : (/235b|120b|70b|72b|110b/.test(s) ? "Very strong" : "Strong");
+    var memory = ctx >= 1000000 ? Math.round(ctx / 100000) / 10 + "M context" : ctx >= 1000 ? Math.round(ctx / 1000) + "k context" : "Long";
+    var speed = /flash|lite|nano|mini|small|haiku/.test(s) ? "Fast" : "Balanced";
+    return {reason:reason, memory:memory, speed:speed};
+  }
+  function auRender(note){
+    var best = auEl("auBest"), meta = auEl("auMeta"), st = auEl("auState"), bar = auEl("auBar");
+    var ab = auAbilities(AU.bestId, AU.bestCtx);
+    if(best) best.innerHTML = "Best brain right now: <b></b>";
+    if(best && best.querySelector("b")) best.querySelector("b").textContent = auPretty(AU.bestId);
+    if(st) st.textContent = AU.enabled ? "ON" : "PAUSED";
+    if(bar) bar.classList.toggle("au-off", !AU.enabled);
+    var r = auEl("auReason"), m = auEl("auMemory"), sp = auEl("auSpeed");
+    if(r) r.textContent = ab.reason;
+    if(m) m.textContent = ab.memory;
+    if(sp) sp.textContent = ab.speed;
+    if(meta){
+      if(note) meta.textContent = note;
+      else if(AU.lastCheck) meta.textContent = "Checked " + new Date(AU.lastCheck).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"}) + (AU.catalog ? " · " + AU.catalog + " free models ranked" : "") + " · every pal boosted together, automatically.";
+    }
+  }
+  function auScore(m){
+    var id = String(m.id || "").toLowerCase(), name = String(m.name || "").toLowerCase(), both = id + " " + name;
+    var score = 0;
+    var pm = both.match(/(\d+(?:\.\d+)?)\s*b\b/);
+    var params = pm ? parseFloat(pm[1]) : 0;
+    score += Math.min(params, 250) * 1.1;
+    var ctx = m.context_length || 0;
+    score += Math.min(ctx / 1000, 1000) * 0.12;
+    if(/r1|reason|qwq|o3|thinking/.test(both)) score += 90;
+    if(/deepseek/.test(id)) score += 34;
+    if(/qwen3|qwen-3/.test(both)) score += 32;
+    if(/kimi|moonshot/.test(id)) score += 28;
+    if(/gpt-oss/.test(id)) score += 26;
+    if(/llama-3\.3|llama-4/.test(both)) score += 22;
+    if(/gemini/.test(id)) score += 20;
+    if(/coder/.test(both)) score += 8;
+    if(/instruct|chat/.test(both)) score += 6;
+    if(m.created) score += Math.max(0, Math.min(30, (m.created - 1700000000) / 4000000));
+    if(/embed|moderation|whisper|tts|image|audio|guard|rerank/.test(both)) score -= 300;
+    return {score:score, params:params, ctx:ctx};
+  }
+  function auFetch(url, headers){
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var to = ctrl ? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 12000) : null;
+    return fetch(url, {headers:headers || {}, signal: ctrl ? ctrl.signal : undefined}).then(function(r){
+      if(to) clearTimeout(to);
+      if(!r.ok) throw new Error("http " + r.status);
+      return r.json();
+    });
+  }
+  function auRefreshGemini(){
+    var b = window.AI_BRAIN;
+    if(!b || !b.gemKey) return;
+    auFetch("https://generativelanguage.googleapis.com/v1beta/models", {"x-goog-api-key": b.gemKey}).then(function(j){
+      var list = (j.models || []).filter(function(m){
+        return m.supportedGenerationMethods && m.supportedGenerationMethods.indexOf("generateContent") !== -1 && !/embed|aqa|vision-only/.test(m.name);
+      }).map(function(m){ return String(m.name).replace(/^models\//, ""); });
+      if(!list.length) return;
+      list.sort(function(x, y){
+        function rank(v){
+          var ver = (v.match(/(\d+)\.(\d+)/) || [0, 0, 0]);
+          var s = parseFloat(ver[1] + "." + ver[2]) * 100;
+          if(/flash/.test(v) && !/lite/.test(v)) s += 30; else if(/pro/.test(v)) s += 20; else if(/lite/.test(v)) s += 10;
+          return s;
+        }
+        return rank(y) - rank(x);
+      });
+      if(typeof GEMINI_MODELS !== "undefined") GEMINI_MODELS = list.slice(0, 4);
+    }).catch(function(){});
+  }
+  function auRefresh(manual){
+    if(!AU.enabled || AU.checking) return;
+    AU.checking = true;
+    var prevBest = AU.bestId;
+    if(manual) auRender("Checking the newest models right now…");
+    auFetch("https://openrouter.ai/api/v1/models").then(function(j){
+      var rows = (j.data || []).filter(function(m){
+        var p = m.pricing || {};
+        var free = /:free$/.test(m.id || "") || (parseFloat(p.prompt || "1") === 0 && parseFloat(p.completion || "1") === 0);
+        return free && m.architecture && m.architecture.modality !== "text-to-image";
+      });
+      if(!rows.length) throw new Error("empty catalogue");
+      var ranked = rows.map(function(m){ var s = auScore(m); return {id:m.id, score:s.score, ctx:s.ctx}; }).sort(function(a, b2){ return b2.score - a.score; });
+      var top = ranked.slice(0, 12);
+      OR_FREE_MODELS = top.map(function(t){ return t.id; });
+      orModelIdx = 0;
+      AU.bestId = top[0].id; AU.bestCtx = top[0].ctx; AU.catalog = rows.length; AU.lastCheck = Date.now();
+      AU.checking = false;
+      auRender();
+      auRefreshGemini();
+      if(AU.baseline && prevBest !== AU.bestId && document.body.classList.contains("chat-mode")){
+        jenSay("Quick upgrade news: a stronger brain just landed — " + auPretty(AU.bestId) + " — so I've moved onto it, and so has every pal here. Same us, sharper thinking. Ask me something and put it to the test!", null, null, 150);
+      }
+      AU.baseline = true;
+    }).catch(function(){
+      AU.checking = false; AU.lastCheck = Date.now();
+      auRender("Couldn't reach the model catalogue just now, so I'm keeping the proven line-up — I'll check again soon, all by myself.");
+      AU.baseline = true;
+    });
+  }
+  window.__auRefresh = auRefresh;
+  (function auWire(){
+    var t = auEl("auToggle"), c = auEl("auCheck");
+    if(t) t.addEventListener("click", function(){
+      AU.enabled = !AU.enabled;
+      t.setAttribute("aria-pressed", AU.enabled ? "true" : "false");
+      t.textContent = AU.enabled ? "Pause" : "Resume";
+      auRender(AU.enabled ? "Auto-upgrade is on — I'll keep moving every pal onto the strongest model as new ones land." : "Auto-upgrade paused — everyone stays on the current brain until you resume.");
+      if(AU.enabled) auRefresh(true);
+    });
+    if(c) c.addEventListener("click", function(){ if(!AU.enabled){ AU.enabled = true; if(t){ t.setAttribute("aria-pressed", "true"); t.textContent = "Pause"; } } auRefresh(true); });
+    auRender();
+    setTimeout(function(){ auRefresh(false); }, 1600);
+    setInterval(function(){ auRefresh(false); }, 15 * 60 * 1000);
+    document.addEventListener("visibilitychange", function(){
+      if(!document.hidden && Date.now() - AU.lastCheck > 10 * 60 * 1000) auRefresh(false);
+    });
+  })();
   function brainSysPrompt(){
     var compName = (window.COMPANION_KEY || "jennifer");
     var compStyle = compName === "nixon" ? " When you are speaking as Richard Nixon's ghost, use his manner: deep, firm, plain-spoken American English, measured and deliberate, short declarative sentences, direct and decisive — the 'let me be clear' style — confident and focused on getting things done."
@@ -6183,6 +6445,9 @@
        main conversation was still saying, so this greeting never
        talks over Jennifer's queued lines (or the other way round). */
     if(window.__stopAllSpeech) window.__stopAllSpeech();
+    /* Their portrait comes alive while they speak on the voice stage. */
+    var jpS = document.getElementById('jenPanel');
+    if(jpS){ jpS.classList.add('speaking'); setTimeout(function(){ jpS.classList.remove('speaking'); }, Math.min(8000, Math.max(1600, text.length * 85))); }
     var log = document.getElementById('chatLog'); if(!log) return;
     var d = document.createElement('div'); d.className = 'msg jen show'; d.textContent = text;
     log.appendChild(d); log.scrollTop = log.scrollHeight;
@@ -6328,6 +6593,13 @@
         document.body.classList.remove('parlor-mode'); document.body.classList.add('chat-mode');
         if(heroImg){ heroImg.src = a.img; heroImg.alt = a.alt; heroImg.className = ''; heroImg.style.objectPosition = a.pos || ''; }
         if(heroTitle) heroTitle.textContent = a.name;
+        /* The voice stage is THEIRS now: the Talk button, the call
+           banner and the typing box all speak in their name. */
+        var cbl = document.getElementById('callBtnLabel'); if(cbl) cbl.textContent = "🎙️ Talk to " + shortName + " — Tap to Talk";
+        var cst = document.getElementById('callState'); if(cst && cst.firstChild) cst.firstChild.textContent = "On a call with " + shortName + " · ";
+        var cin = document.getElementById('chatInput'); if(cin) cin.placeholder = "Message " + shortName + " — or tap the mic and talk…";
+        var trw = document.getElementById('typingRow'); if(trw && trw.lastChild) trw.lastChild.textContent = " " + shortName + " is thinking…";
+        if(window.__auRefresh) setTimeout(function(){ window.__auRefresh(false); }, 900);
         var jp = document.getElementById('jenPanel'); if(jp) jp.setAttribute('data-companion', key);
         document.body.setAttribute('data-companion', key);
         current = key;
@@ -6339,8 +6611,9 @@
         var pbEl = document.getElementById('pickBeam'); if(pbEl) pbEl.classList.remove('on');
         if(scene) scene.classList.remove('door-open', 'walking', 'sig-takeover');
         walking = false;
-        var tp = document.getElementById('talkPanel');
-        if(tp && tp.scrollIntoView) tp.scrollIntoView({behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest'});
+        /* Land on the voice stage itself: their portrait, front and centre. */
+        var stageEl = document.getElementById('jenPanel');
+        if(stageEl && stageEl.scrollIntoView) stageEl.scrollIntoView({behavior: reduceMotion ? 'auto' : 'smooth', block: 'start'});
       }
       /* The title theme belongs to the title screen — picking a
          companion leaves that screen behind, so the song stops. */
