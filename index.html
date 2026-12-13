@@ -2028,7 +2028,8 @@
      opens, and Jennifer's spoken greeting — held behind a gate
      until that tap, because browsers won't play sound before
      one — starts talking as you arrive. The title theme, the
-     "Legacy of the Wizard" NES title screen track, starts with
+     "Secret Stars" instrumental track by Stealth Mission Records,
+     starts with
      the same tap and keeps playing into the parlor.
      ============================================================ */
   body.title-mode{ overflow:hidden; }
@@ -3305,9 +3306,9 @@
      HELD here instead of being burned silently against a blocked
      autoplay policy. The press-start tap opens the gate, and
      Jennifer's greeting plays into the parlor exactly as written.
-     2) THE THEME. "Legacy of the Wizard - Title Screen" (the
-     original NES title theme, uploaded by yuzokoshiromusic —
-     youtube.com/watch?v=oTRsJb1mbdA) plays as the title music
+     2) THE THEME. "Secret Stars" by JG (Stealth Mission Records,
+     Jon's own song — youtube.com/watch?v=WAn_d7Yo3rk) plays as
+     the title music
      through a hidden YouTube player: looping, at one steady
      normal volume, for the title screen only. Audible autoplay
      is attempted the moment the player is ready; where the
@@ -3357,9 +3358,8 @@
     if(origSpeak) us.forEach(function(u){ try{ origSpeak(u); }catch(e){} });
   }
 
-  /* ---- 2) "Legacy of the Wizard - Title Screen" — the title
-     theme, TITLE SCREEN ONLY ----
-     The NES title theme loops for as long as the visitor stays
+  /* ---- 2) "Secret Stars" — the title theme, TITLE SCREEN ONLY ----
+     The Secret Stars instrumental loops for as long as the visitor stays
      on the title screen, at one steady, normal volume — no
      ducking, no pumping, no effects. The moment a companion is
      picked and the visit leaves the title screen behind, the
@@ -3391,8 +3391,8 @@
   window.onYouTubeIframeAPIReady = function(){
     try{
       musicPlayer = new YT.Player("titleMusicPlayer", {
-        videoId: "oTRsJb1mbdA",
-        playerVars: {autoplay: 1, loop: 1, playlist: "oTRsJb1mbdA", controls: 0, disablekb: 1, modestbranding: 1, playsinline: 1, rel: 0},
+        videoId: "WAn_d7Yo3rk",
+        playerVars: {autoplay: 1, loop: 1, playlist: "WAn_d7Yo3rk", controls: 0, disablekb: 1, modestbranding: 1, playsinline: 1, rel: 0},
         events: {
           onReady: function(ev){
             musicReady = true;
